@@ -2,155 +2,210 @@
 
 ## 1. Project Overview
 
-This project investigates how batch size affects gradient noise and optimization performance when using Stochastic Gradient Descent (SGD) with momentum and AdamW.
+In this project, we are trying to understand how batch size affects gradient noise and model training when using two optimizers: SGD with momentum and AdamW.
 
-We use ResNet-18 on the CIFAR-10 dataset to compare both optimizers under controlled experimental conditions.
+For our experiments, we are using the ResNet-18 model with the CIFAR-10 dataset. We will compare both optimizers using different batch sizes and learning rates.
 
 **Research Question:**
 
-Does gradient noise decrease as batch size increases, as theory predicts, and do SGD with momentum and AdamW respond to that noise differently?
+Does gradient noise decrease when we increase the batch size, as theory suggests? Also, do SGD with momentum and AdamW behave differently when the amount of gradient noise changes?
 
 ## 2. Theoretical Background
 
 ### 2.1 Mini-Batch Gradient and Batch Size
 
-In deep learning, the gradient calculated using a mini-batch is an estimate of the gradient calculated over the entire dataset.
+During model training, we calculate gradients using a small group of training examples called a mini-batch. These gradients help the model decide how to update its parameters.
 
-Let:
+Let's understand a few terms:
 
-- B = mini-batch size
-- g_i = gradient calculated from an individual training example
-- g_B = average gradient calculated from a mini-batch
+- B = number of examples in a mini-batch
+- g_i = gradient calculated from one training example
+- g_B = average gradient calculated from the mini-batch
 
-The mini-batch gradient is:
+The mini-batch gradient is calculated as:
 
-g_B = (1/B) * sum(g_i)
+**g_B = (1/B) × sum of the gradients of all B examples**
 
-As batch size increases, the gradient estimate generally becomes more stable because it averages information from more training examples.
+When we increase the batch size, the gradient is calculated using more examples. Because of this, the gradient estimate generally becomes more stable.
 
-Under comparable and approximately independent sampling assumptions:
+According to the theory, under similar and approximately independent sampling conditions:
 
-Var(g_B) ≈ σ²/B
+**Gradient Variance: Var(g_B) ≈ σ² / B**
 
-The standard deviation therefore follows:
+The standard deviation follows:
 
-Std(g_B) ≈ σ/√B
+**Gradient Standard Deviation: Std(g_B) ≈ σ / √B**
 
-This means that larger batches are theoretically expected to have lower gradient variance and lower gradient-noise standard deviation.
+In simple words, larger batch sizes are expected to produce less variation in gradients. This is one of the main ideas we want to study in our project.
 
 ### 2.2 SGD with Momentum
 
-Stochastic Gradient Descent updates model parameters using the gradient of the loss function.
+SGD stands for Stochastic Gradient Descent. It is an optimization algorithm that updates the model parameters using the calculated gradients.
 
-The basic update rule is:
+Its basic update rule is:
 
-θ_(t+1) = θ_t - ηg_t
+**θ(t+1) = θ(t) - η × g(t)**
 
-Where:
+Here:
 
-- θ = model parameters
-- η = learning rate
-- g_t = gradient at iteration t
+- θ represents the model parameters.
+- η is the learning rate.
+- g(t) is the gradient at the current step.
 
-Momentum improves SGD by maintaining a moving accumulation of previous gradients.
+SGD with momentum also considers previous gradients instead of depending only on the current gradient.
 
-v_t = βv_(t-1) + g_t
+Its update rules are:
 
-θ_(t+1) = θ_t - ηv_t
+**v(t) = β × v(t-1) + g(t)**
 
-Here, β represents the momentum coefficient.
+**θ(t+1) = θ(t) - η × v(t)**
 
-Momentum helps smooth updates and can reduce oscillations during optimization.
+Here, β is the momentum value.
+
+The main advantage of momentum is that it helps make the updates smoother and reduces unnecessary changes in direction during training.
 
 ### 2.3 AdamW Optimizer
 
-AdamW is an adaptive optimization algorithm that maintains moving averages of gradients and squared gradients.
+AdamW is another optimization algorithm. Unlike basic SGD, it keeps track of both the average of previous gradients and the average of their squared values.
 
-Its update uses:
+The two calculations are:
 
-m_t = β1 m_(t-1) + (1-β1)g_t
+**m(t) = β1 × m(t-1) + (1 - β1) × g(t)**
 
-v_t = β2 v_(t-1) + (1-β2)g_t²
+**v(t) = β2 × v(t-1) + (1 - β2) × [g(t)]²**
 
-AdamW uses these estimates to adapt the learning rate for individual parameters. It also applies weight decay separately from the gradient-based update.
+AdamW uses these values, along with bias correction, to adjust the learning rate for different model parameters. It also handles weight decay separately from the gradient update.
 
-This makes AdamW different from SGD with momentum in how it adjusts model parameters during training.
+This makes AdamW different from SGD with momentum. In our project, we want to compare how these two optimizers perform when we change the batch size and learning rate.
 
 ## 3. Research Hypotheses
 
-The following hypotheses will be evaluated through experiments. They are expectations, not established results.
+Before running the experiments, we identified a few things that we wanted to investigate. These are our expectations based on the theory, and the actual results will help us understand whether they hold.
 
-**H1 — Batch-Size Effect**
+**H1 — Effect of Batch Size**
 
-As batch size increases, mini-batch gradient variance is expected to decrease approximately in proportion to 1/B, while gradient-noise standard deviation is expected to decrease approximately in proportion to 1/√B.
+When batch size increases, gradient variance is expected to decrease approximately in proportion to 1/B. The standard deviation is expected to decrease approximately in proportion to 1/√B.
 
-**H2 — Optimizer Response**
+**H2 — Difference Between Optimizers**
 
-SGD with momentum and AdamW may respond differently to changes in gradient noise. Their optimization performance will be compared across different batch sizes.
+We expect SGD with momentum and AdamW to respond differently to changes in gradient noise. We will compare their training performance across different batch sizes.
 
 **H3 — Memory Usage**
 
-AdamW is expected to use more optimizer-state memory than SGD with momentum because it maintains additional moment estimates. Actual memory usage will be measured separately.
+We expect AdamW to require more optimizer-state memory than SGD with momentum because it stores additional information about gradients. This will need to be checked through separate memory measurements.
 
 ## 4. Experimental Setup
 
-| Component | Experimental Choice |
+For the experiments, we used the following setup:
+
+| Component | Our Setup |
 |---|---|
 | Dataset | CIFAR-10 |
 | Model | ResNet-18 |
 | Optimizers | SGD with momentum and AdamW |
 | Batch sizes | 32, 64, 128, 256, 512 |
-| Learning rates | Three settings per optimizer and batch size |
-| Epochs | 10 per configuration |
+| SGD learning rates | 0.001, 0.01, 0.1 |
+| AdamW learning rates | 0.0001, 0.001, 0.01 |
+| Epochs | 10 for each configuration |
 | Random seed | 42 |
 | Framework | PyTorch |
-| Execution platform | Google Colab |
+| Platform | Google Colab |
 
-The experiment design includes:
+We tested two optimizers, five batch sizes, and three learning rates for each optimizer and batch size.
 
-2 optimizers × 5 batch sizes × 3 learning rates = 30 configurations.
+This gave us:
 
-Each configuration will be trained for 10 epochs.
+**2 optimizers × 5 batch sizes × 3 learning rates = 30 configurations.**
+
+Each configuration was trained for 10 epochs.
+
+We used the same model and dataset for both optimizers so that their performance could be compared under similar experimental conditions.
 
 ## 5. Evaluation Metrics
 
-The following metrics will be recorded and analyzed:
+During the experiments, we considered different metrics to understand how the model was performing.
 
-1. **Training Loss:** Measures the model's prediction error on the training data.
-2. **Validation Loss:** Measures prediction error on the validation data.
-3. **Training Accuracy:** Measures the percentage of correctly classified training examples.
-4. **Validation Accuracy:** Measures the percentage of correctly classified validation examples.
-5. **Epoch Time:** Measures the time required to complete one training epoch.
-6. **Gradient Noise:** Measures variation among gradients calculated from different mini-batches at fixed model weights.
-7. **Memory Usage:** Measures optimizer-state memory and peak training memory where available.
+1. **Training Loss:** Shows how much error the model makes on the training data.
+2. **Validation Loss:** Shows how much error the model makes on the validation data.
+3. **Training Accuracy:** Shows the percentage of training examples classified correctly.
+4. **Validation Accuracy:** Shows the percentage of validation examples classified correctly.
+5. **Epoch Time:** Shows how much time the model takes to complete one epoch.
+6. **Gradient Noise:** Helps us understand how much gradients vary when calculated using different mini-batches while keeping the model weights fixed.
+7. **Memory Usage:** Helps us compare how much memory is required by each optimizer during training.
 
-Validation data will be used for model and learning-rate comparisons. The test set will not be used for learning-rate tuning.
+The training and validation metrics are recorded in our experiment results. Direct gradient-noise and memory measurements are separate parts of the project that will be handled in the later stages.
+
+We use validation results to compare the different configurations. The test set is not used for selecting learning rates.
 
 ## 6. Experimental Methodology
 
-The experiments will follow a controlled comparison protocol:
+We followed these steps while carrying out the experiments:
 
-1. Load and preprocess the CIFAR-10 dataset.
-2. Use the same ResNet-18 architecture for both optimizers.
-3. Apply a consistent training and validation data split.
-4. Train both SGD with momentum and AdamW across the selected batch sizes.
-5. Evaluate the specified learning-rate settings.
-6. Record training loss, validation loss, accuracy, and epoch time.
-7. Save experiment configurations and results in structured CSV files.
-8. Compare optimizer performance across batch sizes.
+1. First, we loaded and prepared the CIFAR-10 dataset.
+2. We used ResNet-18 as the model for both optimizers.
+3. We kept the training and validation data split consistent.
+4. We trained SGD with momentum and AdamW using five different batch sizes.
+5. For each optimizer and batch size, we tested three learning rates.
+6. We recorded the available training and validation metrics.
+7. We saved the experiment results in CSV files so they could be checked and analyzed later.
+8. We also saved model checkpoints so that completed experiments could be recovered if needed.
+9. Finally, we checked whether all configurations had the expected number of epochs and whether the checkpoints were saved.
 
-The random seed, dataset split, preprocessing, model architecture, and evaluation procedure will be documented to support reproducibility.
+We used a fixed random seed and documented the main experimental settings to make it easier for someone else to understand and reproduce the work.
 
-## 7. Scope and Limitations
+## 7. Completed Experiments and Verification
 
-This project focuses on comparing SGD with momentum and AdamW using ResNet-18 on CIFAR-10.
+We have completed the full training sweep for this part of the project.
 
-The full training sweep, direct gradient-noise measurements, and memory measurements are separate experimental activities.
+In total, we ran 30 configurations covering both optimizers, all five batch sizes, and the selected learning rates.
 
-The results may be affected by hardware availability, GPU limitations, runtime interruptions, and training time. These limitations will be documented when interpreting the findings.
+After completing the experiments, we ran verification checks to make sure that the results were properly recorded.
 
-## 8. Expected Outcome
+The final verification showed:
 
-The experiments are intended to investigate the relationship between batch size, gradient noise, optimizer behavior, and memory usage.
+| Verification | Result |
+|---|---:|
+| Total configurations | 30 |
+| Total records in final CSV | 300 |
+| Epochs for each configuration | 10 |
+| Configurations with incorrect epoch counts | 0 |
+| Verified checkpoints | 30 |
+| Missing checkpoints | 0 |
 
-The final conclusions will be based on measured experimental results rather than theoretical expectations alone.
+Our main results file is:
+
+`results/final_experiment_results.csv`
+
+It contains 300 records, with 10 epochs recorded for each of the 30 configurations.
+
+We also checked the checkpoint files and confirmed that all 30 expected checkpoints were present.
+
+These checks helped us confirm that the training runs were completed and their results were saved properly. However, this does not directly prove that gradient noise decreases with batch size. That requires separate gradient-noise measurements.
+
+## 8. Scope and Limitations
+
+For our part of the project, we focused on setting up the experiment, understanding the theory, running the training experiments, and checking the saved results.
+
+The work covered in Steps 1–4 includes:
+
+- Setting up CIFAR-10 and the ResNet-18 model.
+- Getting both optimizers working with the same training setup.
+- Understanding the theory behind batch size and gradient noise.
+- Running all 30 experiment configurations.
+- Checking the results and saved checkpoints.
+
+There are still some parts of the overall project that need separate work. These include directly measuring gradient noise, comparing optimizer memory usage, and combining all the findings into the final analysis.
+
+The experiments can also be affected by available hardware, GPU limitations, and interruptions during training. These points should be considered when discussing the final results.
+
+## 9. Expected Outcome and Handover
+
+After completing our training experiments, we now have a set of results that can be used to compare SGD with momentum and AdamW across different batch sizes and learning rates.
+
+We have also saved the experiment configurations, CSV results, and model checkpoints so that the remaining project work can continue using the same setup.
+
+The next stages can focus on directly measuring gradient noise, comparing memory usage, and understanding the overall findings.
+
+Our final conclusions should be based on the actual measurements and results rather than only on what the theory predicts.
+
+**Current Status:** Steps 1–4, including the training experiments and verification, are completed. Steps 5–8 are left for the next stages of the project.
