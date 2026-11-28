@@ -132,7 +132,8 @@ SGD-vs-AdamW-Gradient-Noise/
 ├── graphs/
 │
 ├── notebooks/
-│   └── 01_training_setup.ipynb
+│   ├── 01_training_setup.ipynb
+│   └── 01_training_setup_Backup.ipynb
 │
 ├── results/
 │   ├── final_experiment_results.csv
@@ -144,6 +145,27 @@ SGD-vs-AdamW-Gradient-Noise/
 ```
 
 The model checkpoints and downloaded CIFAR-10 dataset are large files and are excluded from the normal Git repository through `.gitignore`. They are not included in this folder listing.
+### Notebook Guide
+
+We have included two Jupyter notebooks in the `notebooks/` folder because the experiment development and execution work was carried out in multiple stages.
+
+**1. `01_training_setup.ipynb` – Initial Setup and Experiment Development**
+
+This is our original notebook. It contains the initial project setup, CIFAR-10 dataset preparation, ResNet-18 model setup, data preprocessing, training pipeline development, and initial testing of SGD with momentum and AdamW.
+
+It also includes the development of the experiment runner, pilot experiments, validation-based learning-rate selection, and the initial stages of the full experiment execution.
+
+**2. `01_training_setup_Backup.ipynb` – Continued Experiment Execution and Final Verification**
+
+This notebook contains the continued and updated experiment workflow. It includes the setup needed to restore the training environment, dataset and checkpoint recovery, experiment execution, and verification of the remaining configurations.
+
+It also documents the completion checks for all 30 configurations, including the final results CSV and checkpoint verification.
+
+**Why are there two notebooks?**
+
+During the project, the experiment workflow was developed and executed over multiple stages. We kept both notebooks to preserve the original development work as well as the later execution and recovery work, rather than combining or overwriting the earlier notebook.
+
+Both notebooks are part of the project's experiment history and should be referred to when reviewing the complete training workflow.
 
 ## 8. Reproducibility and Experimental Controls
 
