@@ -1,12 +1,33 @@
 {
-  "dataset": "CIFAR-10",
-  "model": "ResNet-18",
-  "optimizers": ["SGD", "AdamW"],
-  "batch_sizes": [32, 64, 128, 256, 512],
-  "learning_rates": {
-    "SGD": [0.001, 0.01, 0.1],
-    "AdamW": [0.0001, 0.001, 0.01]
-  },
-  "epochs": 10,
-  "random_seed": 42
+    "optimizers": [
+        "SGD",
+        "AdamW"
+    ],
+    "batch_sizes": [
+        32,
+        64,
+        128,
+        256,
+        512
+    ],
+    "learning_rates": {
+        "SGD": [
+            0.001,
+            0.01,
+            0.1
+        ],
+        "AdamW": [
+            0.0001,
+            0.001,
+            0.01
+        ]
+    },
+    "epochs": 10,
+    "random_seed": 42,
+    "device": "mps",
+    "dataset": "CIFAR-10",
+    "model": "ResNet-18",
+    "training_images": 45000,
+    "validation_images": 5000,
+    "test_images": 10000
 }

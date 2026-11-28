@@ -20,7 +20,7 @@ Through this project, we aim to:
 
 ## 3. Experimental Setup
 
-For our experiments, we are using the CIFAR-10 dataset and a ResNet-18 model. We will train the model using two different optimizers and test how they perform with different batch sizes and learning rates.
+For our experiments, we are using the CIFAR-10 dataset and a ResNet-18 model. We train the model using two different optimizers and test how they perform with different batch sizes and learning rates.
 
 | Component | Configuration |
 |---|---|
@@ -29,20 +29,21 @@ For our experiments, we are using the CIFAR-10 dataset and a ResNet-18 model. We
 | Framework | PyTorch |
 | Optimizers | SGD with momentum and AdamW |
 | Batch sizes | 32, 64, 128, 256, 512 |
-| Learning rates | Three settings per optimizer |
+| SGD learning rates | 0.001, 0.01, 0.1 |
+| AdamW learning rates | 0.0001, 0.001, 0.01 |
 | Epochs | 10 per configuration |
 | Random seed | 42 |
 | Execution environment | Google Colab |
 
-We have planned 30 different experimental configurations:
+We completed 30 experimental configurations:
 
 **2 optimizers × 5 batch sizes × 3 learning rates = 30 configurations.**
 
-Each configuration will be trained for 10 epochs, giving us a total of 300 planned training epochs.
+Each configuration was trained for 10 epochs, resulting in 300 training epochs in total.
 
 ## 4. Research Hypotheses
 
-Before running the complete experiments, we have identified a few expectations that we want to investigate.
+Before running the experiments, we identified a few expectations that we wanted to investigate.
 
 **H1 — Effect of batch size**
 
@@ -56,39 +57,47 @@ We expect SGD with momentum and AdamW to respond differently to changes in gradi
 
 We expect AdamW to require more optimizer-state memory than SGD with momentum because it maintains additional estimates of the gradients and their squared values.
 
-These are our initial hypotheses. We will use the experimental results to determine whether they are supported.
+These are our initial hypotheses. We will use the experimental measurements to determine whether they are supported.
 
 ## 5. Project Roadmap and Current Progress
 
-We have divided the project into different stages so that we can build the training setup first and then move on to the analysis.
+We divided the project into different stages so that we could first build and verify the training setup, then move on to the analysis.
 
 | Step | Work | Current Status |
 |---|---|---|
-| 1 | Set up CIFAR-10 and ResNet-18 for training | Implemented |
-| 2 | Verify that both optimizers work correctly | Initial experiments completed |
-| 3 | Document the theory, hypotheses, metrics, and methodology | Documentation prepared |
-| 4 | Run experiments across batch sizes and learning rates | In progress |
-| 5 | Measure gradient noise | Planned |
-| 6 | Measure memory usage | Planned |
-| 7 | Analyze and compare the results | Planned |
-| 8 | Prepare the final report and presentation | Planned |
+| 1 | Set up CIFAR-10 and ResNet-18 for training | Completed |
+| 2 | Verify that both optimizers work correctly | Completed |
+| 3 | Document the theory, hypotheses, metrics, and methodology | Completed |
+| 4 | Run experiments across batch sizes and learning rates | Completed |
+| 5 | Measure gradient noise | Pending |
+| 6 | Measure memory usage | Pending |
+| 7 | Analyze and compare the results | Pending |
+| 8 | Prepare the final report and presentation | Pending |
 
-### Training Progress So Far
+### Training Progress and Verification
 
-At our latest verified checkpoint:
+The complete training sweep has now been executed.
 
-- We have completed 7 out of the planned 30 configurations.
-- This represents 70 out of 300 planned training epochs.
-- Our earlier backup contains the results and checkpoints for the first 5 configurations (50 epochs).
-- The latest notebook shows the completion of Configuration 7.
+- All 30 experimental configurations have been completed.
+- Each configuration contains 10 epochs.
+- The final results CSV contains 300 records.
+- All 30 model checkpoints were verified successfully.
+- No missing checkpoints or incorrect epoch counts were found.
 
-The updated CSV containing all 70 completed epochs, along with the latest checkpoints, still needs to be recovered and added to the repository.
+The final experiment results are available in:
 
-The full training experiment is therefore still in progress.
+`results/final_experiment_results.csv`
+
+We have also preserved the earlier experiment records:
+
+- `results/final_experiment_results_before_merge.csv`
+- `results/full_experiment_results.csv`
+
+These files are retained to keep a record of the earlier experiment stages.
 
 ## 6. Metrics We Will Use
 
-To compare the optimizers and understand their behavior, we plan to track the following metrics:
+To compare the optimizers and understand their behavior, we track or plan to measure the following metrics:
 
 - Training loss
 - Validation loss
@@ -99,61 +108,71 @@ To compare the optimizers and understand their behavior, we plan to track the fo
 - Optimizer-state memory usage
 - Peak training memory usage
 
-We will use the validation set to compare configurations and select learning rates. The test set will be kept separate and will not be used for tuning.
+The training results provide the basis for comparing the configurations. Direct gradient-noise and memory measurements are still part of the remaining project work.
+
+The validation set is used to compare configurations and select learning rates. The test set should remain separate and should not be used for tuning.
 
 ## 7. Project Folder Structure
 
-We are keeping the project organized into separate folders so that the notebooks, configurations, documentation, results, and supporting files are easy to find.
+The repository is organized into separate folders so that the notebooks, configurations, documentation, results, and supporting files are easy to find.
 
 ```text
-SGD_vs_AdamW/
+SGD-vs-AdamW-Gradient-Noise/
 │
 ├── configs/
 │   └── experiment_config.json
 │
 ├── docs/
-│   └── step3_theory_and_methodology.md
+│   ├── step3_theory_and_methodology.md
+│   └── step4_experiment_summary.md
 │
 ├── evidence/
-│   └── screenshots of implementation and experiments
+│   └── experiment screenshots
 │
 ├── graphs/
 │
 ├── notebooks/
 │   └── 01_training_setup.ipynb
 │
-├── report/
-│
 ├── results/
+│   ├── final_experiment_results.csv
+│   ├── final_experiment_results_before_merge.csv
+│   └── full_experiment_results.csv
 │
-├── src/
-│
+├── .gitignore
 └── README.md
 ```
+
+The model checkpoints and downloaded CIFAR-10 dataset are large files and are excluded from the normal Git repository through `.gitignore`. They are not included in this folder listing.
 
 ## 8. Reproducibility and Experimental Controls
 
 An important part of this project is keeping the experiments as consistent as possible. We aim to use the same dataset split, model architecture, preprocessing steps, and training procedure across the different configurations.
 
-We are also maintaining a fixed random seed and recording the experiment settings, training logs, and results. This will help us compare the optimizers fairly and make it easier to reproduce the experiments.
+We also maintain a fixed random seed and record the experiment settings, training logs, and results. This helps us compare the optimizers fairly and makes it easier to reproduce the experiments.
+
+The final CSV files and experiment configuration are included in the repository. The CIFAR-10 dataset can be obtained separately, and model checkpoints need to be shared separately if the next stage requires access to the saved model weights.
 
 ## 9. What Comes Next?
 
-Our next steps are:
+The initial training and documentation stages are complete. The remaining work focuses on measuring and analyzing gradient noise and memory usage.
 
-1. Complete the remaining training configurations.
-2. Recover and organize the complete training results.
-3. Measure gradient noise at fixed model weights for different batch sizes.
-4. Compare optimizer-state memory and peak training memory.
-5. Analyze the results and check whether our initial hypotheses are supported.
-6. Combine the findings and prepare the final report and presentation.
+The next steps are:
+
+1. Measure gradient noise at fixed model weights for different batch sizes.
+2. Compare how gradient noise behaves for SGD with momentum and AdamW.
+3. Measure optimizer-state memory and peak training memory.
+4. Analyze the results and check whether the initial hypotheses are supported.
+5. Combine the findings and prepare the final report and presentation.
 
 ## 10. Current Project Status
 
-**This project is currently a work in progress.**
+**Steps 1–4 have been completed. Steps 5–8 remain pending.**
 
-The initial setup, optimizer checks, and methodology documentation have been prepared. We are now working through the full training experiments.
+The CIFAR-10 and ResNet-18 training setup has been prepared and tested with both optimizers. The complete batch-size and learning-rate experiment sweep has been executed, and the results have been verified.
 
-Once the remaining experiments and analysis are complete, we will be able to draw conclusions based on our actual measurements rather than relying only on theoretical expectations.
+The theory, methodology, and experiment summary are documented in the `docs/` folder. The final training results and supporting evidence are also being organized for the next stage.
+
+The next stage of the project will focus on direct gradient-noise measurements, memory analysis, and combining the findings into the final report and presentation.
 
 We will continue updating this repository as the project progresses.
