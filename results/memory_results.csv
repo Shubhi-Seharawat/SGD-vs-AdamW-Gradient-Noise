@@ -1,0 +1,11 @@
+optimizer,batch_size,learning_rate,gpu,optimizer_state_mib,peak_training_mib,status
+SGD,32,0.01,NVIDIA GeForce RTX 3050 Laptop GPU,42.63,288.37,ok
+SGD,64,0.01,NVIDIA GeForce RTX 3050 Laptop GPU,42.63,426.87,ok
+SGD,128,0.01,NVIDIA GeForce RTX 3050 Laptop GPU,42.63,710.87,ok
+SGD,256,0.01,NVIDIA GeForce RTX 3050 Laptop GPU,42.63,1293.62,ok
+SGD,512,0.01,NVIDIA GeForce RTX 3050 Laptop GPU,42.63,2464.62,ok
+AdamW,32,0.001,NVIDIA GeForce RTX 3050 Laptop GPU,85.25,328.24,ok
+AdamW,64,0.001,NVIDIA GeForce RTX 3050 Laptop GPU,85.25,471.62,ok
+AdamW,128,0.001,NVIDIA GeForce RTX 3050 Laptop GPU,85.25,755.12,ok
+AdamW,256,0.001,NVIDIA GeForce RTX 3050 Laptop GPU,85.25,1337.12,ok
+AdamW,512,0.001,NVIDIA GeForce RTX 3050 Laptop GPU,85.25,2509.12,ok
