@@ -2,199 +2,113 @@
 
 ## 1. About the Project
 
-In this project, we are exploring how batch size affects the training process of deep learning models. We want to understand how changing the batch size influences gradient noise, optimization, and memory usage, and whether two commonly used optimizers, SGD with momentum and AdamW, behave differently under these conditions.
+We use CIFAR-10 and ResNet-18 to study how batch size affects training with two optimizers: SGD with momentum and AdamW.
 
 Our main research question is:
 
 **How does batch size affect gradient noise, and do SGD with momentum and AdamW respond differently to changes in batch size?**
 
-## 2. What We Want to Explore
+We have completed the training experiments and GPU memory measurements. Direct gradient-noise measurement is still pending.
 
-Through this project, we aim to:
+## 2. Project Objectives
 
-- Understand how batch size affects the variance of mini-batch gradients.
-- Compare the performance of SGD with momentum and AdamW under the same experimental conditions.
-- Observe differences in training loss, validation accuracy, and convergence.
-- Measure gradient noise and see how it changes with batch size.
-- Compare the memory requirements of both optimizers during training.
+- Compare training loss, validation loss, and accuracy across batch sizes and learning rates.
+- Measure how mini-batch gradient variance and standard deviation change as batch size increases.
+- Compare the GPU memory used by SGD with momentum and AdamW during a training update.
 
 ## 3. Experimental Setup
 
-For our experiments, we are using the CIFAR-10 dataset and a ResNet-18 model. We train the model using two different optimizers and test how they perform with different batch sizes and learning rates.
-
-| Component | Configuration |
-|---|---|
-| Dataset | CIFAR-10 |
-| Model | ResNet-18 |
-| Framework | PyTorch |
-| Optimizers | SGD with momentum and AdamW |
-| Batch sizes | 32, 64, 128, 256, 512 |
-| SGD learning rates | 0.001, 0.01, 0.1 |
-| AdamW learning rates | 0.0001, 0.001, 0.01 |
-| Epochs | 10 per configuration |
-| Random seed | 42 |
-| Execution environment | Google Colab |
-
-We completed 30 experimental configurations:
-
-**2 optimizers × 5 batch sizes × 3 learning rates = 30 configurations.**
-
-Each configuration was trained for 10 epochs, resulting in 300 training epochs in total.
+| Setting | Step 4: Training experiments | Step 6: GPU memory measurement |
+|---|---|---|
+| Dataset | CIFAR-10 | CIFAR-10 |
+| Model | ResNet-18 adapted for 32 × 32 images | Same architecture |
+| Framework | PyTorch | PyTorch 2.6.0+cu124 |
+| Environment | Google Colab | NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB, CUDA build 12.4 |
+| Batch sizes | 32, 64, 128, 256, 512 | 32, 64, 128, 256, 512 |
+| SGD settings | Learning rates: 0.001, 0.01, 0.1 | Learning rate: 0.01; momentum: 0.9 |
+| AdamW settings | Learning rates: 0.0001, 0.001, 0.01 | Learning rate: 0.001; weight decay: 0.01 |
+| Work per configuration | 10 training epochs | One warm-up update and one measured update |
+| Random seed | 42 | 42 |
 
 ## 4. Research Hypotheses
 
-Before running the experiments, we identified a few expectations that we wanted to investigate.
+**H1 — Effect of batch size on gradient noise.** At fixed model weights, we expect gradient variance to decrease approximately as `1/B`, where `B` is the batch size. We expect gradient standard deviation to decrease approximately as `1/√B`. Step 5 will test this hypothesis.
 
-**H1 — Effect of batch size**
+**H2 — Differences between optimizers.** We expect SGD with momentum and AdamW to respond differently to changes in gradient noise. The training results are available, but we still need direct gradient measurements to examine this relationship.
 
-We expect gradient variance to decrease as batch size increases. Under comparable sampling conditions, the variance is expected to scale approximately as 1/B, while the standard deviation is expected to scale as 1/√B.
+**H3 — Memory requirements.** We expect AdamW to use more optimizer-state memory because it stores running estimates of both the gradients and their squared values. The Step 6 measurements support this hypothesis for our model and settings.
 
-**H2 — Differences between optimizers**
+## 5. Project Roadmap
 
-We expect SGD with momentum and AdamW to respond differently to changes in gradient noise. The experiments will help us understand whether one optimizer is more affected by batch-size changes than the other.
-
-**H3 — Memory requirements**
-
-We expect AdamW to require more optimizer-state memory than SGD with momentum because it maintains additional estimates of the gradients and their squared values.
-
-These are our initial hypotheses. We will use the experimental measurements to determine whether they are supported.
-
-## 5. Project Roadmap and Current Progress
-
-We divided the project into different stages so that we could first build and verify the training setup, then move on to the analysis.
-
-| Step | Work | Current Status |
+| Step | Work | Status |
 |---|---|---|
-| 1 | Set up CIFAR-10 and ResNet-18 for training | Completed |
-| 2 | Verify that both optimizers work correctly | Completed |
+| 1 | Set up CIFAR-10, ResNet-18, and the training loop | Completed |
+| 2 | Verify that SGD with momentum and AdamW both work | Completed |
 | 3 | Document the theory, hypotheses, metrics, and methodology | Completed |
-| 4 | Run experiments across batch sizes and learning rates | Completed |
-| 5 | Measure gradient noise | Pending |
-| 6 | Measure memory usage | Pending |
-| 7 | Analyze and compare the results | Pending |
+| 4 | Run the batch-size and learning-rate experiments | Completed |
+| 5 | Measure gradient noise at fixed trained weights | Pending |
+| 6 | Measure optimizer-state and peak training memory | Completed |
+| 7 | Analyze and compare the training, gradient-noise, and memory results | Pending |
 | 8 | Prepare the final report and presentation | Pending |
 
-### Training Progress and Verification
+## 6. Step 4: Training Results
 
-The complete training sweep has now been executed.
+We completed **30 training configurations**: 2 optimizers × 5 batch sizes × 3 learning rates. Each configuration ran for 10 epochs, giving **300 epoch records** in the [final training results](results/final_experiment_results.csv).
 
-- All 30 experimental configurations have been completed.
-- Each configuration contains 10 epochs.
-- The final results CSV contains 300 records.
-- All 30 model checkpoints were verified successfully.
-- No missing checkpoints or incorrect epoch counts were found.
+We used 45,000 images for training and 5,000 for validation. The CSV records training loss, training accuracy, validation loss, validation accuracy, and time per epoch. We used validation accuracy to compare configurations and kept the test set separate from learning-rate selection.
 
-The final experiment results are available in:
+All 30 checkpoints were verified during the original training run. The checkpoint files were excluded from GitHub and are currently unavailable to the team. Step 5 requires fixed trained weights to calculate gradients. The saved CSV contains the training metrics only.
 
-`results/final_experiment_results.csv`
+## 7. Step 6: GPU Memory Results
 
-We have also preserved the earlier experiment records:
+We measured two quantities in **MiB** (`1 MiB = 1,048,576 bytes`):
 
-- `results/final_experiment_results_before_merge.csv`
-- `results/full_experiment_results.csv`
+- **Optimizer-state memory** is the GPU memory used by tensors that the optimizer keeps between updates. SGD stores a momentum buffer. AdamW stores two running estimates per parameter.
+- **Peak training memory** is the highest GPU tensor memory allocated by PyTorch during the measured training update. It already includes optimizer-state memory.
 
-These files are retained to keep a record of the earlier experiment stages.
+| Batch size | SGD state (MiB) | AdamW state (MiB) | SGD peak (MiB) | AdamW peak (MiB) |
+|---:|---:|---:|---:|---:|
+| 32 | 42.63 | 85.25 | 288.37 | 328.24 |
+| 64 | 42.63 | 85.25 | 426.87 | 471.62 |
+| 128 | 42.63 | 85.25 | 710.87 | 755.12 |
+| 256 | 42.63 | 85.25 | 1293.62 | 1337.12 |
+| 512 | 42.63 | 85.25 | 2464.62 | 2509.12 |
 
-## 6. Metrics We Will Use
+All **10 configurations** completed on the 4 GB GPU. Optimizer-state memory stayed constant across batch sizes because the number of model parameters stayed the same. AdamW used about **twice the optimizer-state memory** of SGD with momentum.
 
-To compare the optimizers and understand their behavior, we track or plan to measure the following metrics:
+Peak training memory increased with batch size for both optimizers. At batch size 512, SGD peaked at **2464.62 MiB** and AdamW peaked at **2509.12 MiB**, a difference of **44.50 MiB**.
 
-- Training loss
-- Validation loss
-- Training accuracy
-- Validation accuracy
-- Time taken per epoch
-- Gradient variance and standard deviation
-- Optimizer-state memory usage
-- Peak training memory usage
+![Optimizer-state and peak training memory across five batch sizes](graphs/step6_memory_comparison.png)
 
-The training results provide the basis for comparing the configurations. Direct gradient-noise and memory measurements are still part of the remaining project work.
+[View the memory results CSV](results/memory_results.csv) · [Read the measurement method](docs/step6_memory_measurement.md)
 
-The validation set is used to compare configurations and select learning rates. The test set should remain separate and should not be used for tuning.
+## 8. Repository Guide
 
-## 7. Project Folder Structure
+| File or folder | What it contains |
+|---|---|
+| [Experiment configuration](configs/experiment_config.json) | Settings used in the training experiments |
+| [Initial training notebook](notebooks/01_training_setup.ipynb) | Dataset preparation, model setup, optimizer checks, pilot runs, and initial training runs |
+| [Continued training notebook](notebooks/01_training_setup_Backup.ipynb) | Training recovery, remaining configurations, and verification of all 30 runs |
+| [Step 6 memory notebook](notebooks/step6_memory_measurement.ipynb) | GPU setup, measurement code, results table, and plots |
+| [Theory and methodology](docs/step3_theory_and_methodology.md) | Research hypotheses and experiment design |
+| [Step 4 experiment summary](docs/step4_experiment_summary.md) | Summary of the completed training experiments |
+| [Step 6 measurement method](docs/step6_memory_measurement.md) | Hardware, software, and definitions of the two memory measurements |
+| [Results](results/) | Final training results, earlier training logs, and Step 6 memory measurements |
+| [Graphs](graphs/) | Saved figures, including the Step 6 memory comparison |
+| [Evidence](evidence/) | Screenshots of the setup, experiment outputs, and plots |
 
-The repository is organized into separate folders so that the notebooks, configurations, documentation, results, and supporting files are easy to find.
+## 9. Reproducing Step 6
 
-```text
-SGD-vs-AdamW-Gradient-Noise/
-│
-├── configs/
-│   └── experiment_config.json
-│
-├── docs/
-│   ├── step3_theory_and_methodology.md
-│   └── step4_experiment_summary.md
-│
-├── evidence/
-│   └── experiment screenshots
-│
-├── graphs/
-│
-├── notebooks/
-│   ├── 01_training_setup.ipynb
-│   └── 01_training_setup_Backup.ipynb
-│
-├── results/
-│   ├── final_experiment_results.csv
-│   ├── final_experiment_results_before_merge.csv
-│   └── full_experiment_results.csv
-│
-├── .gitignore
-└── README.md
-```
+1. Open [`notebooks/step6_memory_measurement.ipynb`](notebooks/step6_memory_measurement.ipynb) inside the extracted project folder.
+2. Select a Python kernel with CUDA-enabled PyTorch and run the cells in order. The first cell locates the project using `results/final_experiment_results.csv` and prints the GPU details.
+3. The notebook loads CIFAR-10, selects the same images for both optimizers, and initializes a fresh ResNet-18 for each configuration. No trained checkpoint is required for this measurement.
+4. The first training update creates the optimizer state. The notebook counts its GPU tensors, clears the gradients, and resets the peak-memory counter before the second update.
+5. The notebook saves the measurements to `results/memory_results.csv`, the graph to `graphs/step6_memory_comparison.png`, and the method note to `docs/step6_memory_measurement.md`.
 
-The model checkpoints and downloaded CIFAR-10 dataset are large files and are excluded from the normal Git repository through `.gitignore`. They are not included in this folder listing.
-### Notebook Guide
+The reported peak covers GPU tensor memory allocated by PyTorch during one update after warm-up. It excludes unused allocator cache and GPU memory used outside PyTorch.
 
-We have included two Jupyter notebooks in the `notebooks/` folder because the experiment development and execution work was carried out in multiple stages.
+## 10. Remaining Work
 
-**1. `01_training_setup.ipynb` – Initial Setup and Experiment Development**
-
-This is our original notebook. It contains the initial project setup, CIFAR-10 dataset preparation, ResNet-18 model setup, data preprocessing, training pipeline development, and initial testing of SGD with momentum and AdamW.
-
-It also includes the development of the experiment runner, pilot experiments, validation-based learning-rate selection, and the initial stages of the full experiment execution.
-
-**2. `01_training_setup_Backup.ipynb` – Continued Experiment Execution and Final Verification**
-
-This notebook contains the continued and updated experiment workflow. It includes the setup needed to restore the training environment, dataset and checkpoint recovery, experiment execution, and verification of the remaining configurations.
-
-It also documents the completion checks for all 30 configurations, including the final results CSV and checkpoint verification.
-
-**Why are there two notebooks?**
-
-During the project, the experiment workflow was developed and executed over multiple stages. We kept both notebooks to preserve the original development work as well as the later execution and recovery work, rather than combining or overwriting the earlier notebook.
-
-Both notebooks are part of the project's experiment history and should be referred to when reviewing the complete training workflow.
-
-## 8. Reproducibility and Experimental Controls
-
-An important part of this project is keeping the experiments as consistent as possible. We aim to use the same dataset split, model architecture, preprocessing steps, and training procedure across the different configurations.
-
-We also maintain a fixed random seed and record the experiment settings, training logs, and results. This helps us compare the optimizers fairly and makes it easier to reproduce the experiments.
-
-The final CSV files and experiment configuration are included in the repository. The CIFAR-10 dataset can be obtained separately, and model checkpoints need to be shared separately if the next stage requires access to the saved model weights.
-
-## 9. What Comes Next?
-
-The initial training and documentation stages are complete. The remaining work focuses on measuring and analyzing gradient noise and memory usage.
-
-The next steps are:
-
-1. Measure gradient noise at fixed model weights for different batch sizes.
-2. Compare how gradient noise behaves for SGD with momentum and AdamW.
-3. Measure optimizer-state memory and peak training memory.
-4. Analyze the results and check whether the initial hypotheses are supported.
-5. Combine the findings and prepare the final report and presentation.
-
-## 10. Current Project Status
-
-**Steps 1–4 have been completed. Steps 5–8 remain pending.**
-
-The CIFAR-10 and ResNet-18 training setup has been prepared and tested with both optimizers. The complete batch-size and learning-rate experiment sweep has been executed, and the results have been verified.
-
-The theory, methodology, and experiment summary are documented in the `docs/` folder. The final training results and supporting evidence are also being organized for the next stage.
-
-The next stage of the project will focus on direct gradient-noise measurements, memory analysis, and combining the findings into the final report and presentation.
-
-We will continue updating this repository as the project progresses.
+1. **Step 5:** Obtain or recreate trained checkpoints, document their origin, and measure gradient variance and standard deviation across the five batch sizes.
+2. **Step 7:** Compare the gradient-noise measurements with training performance and GPU memory usage. Explain which hypotheses the results support and where the measurements have limitations.
+3. **Step 8:** Prepare the technical report and final presentation using the completed analyses.
