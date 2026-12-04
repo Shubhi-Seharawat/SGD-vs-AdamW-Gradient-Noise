@@ -23,7 +23,7 @@ All measurement and analysis steps are complete: the training sweep (Step 4), th
 | Dataset | CIFAR-10 | CIFAR-10 | CIFAR-10 |
 | Model | ResNet-18 adapted for 32 × 32 images | Same architecture | Same architecture |
 | Framework | PyTorch | PyTorch 2.15.0 | PyTorch 2.6.0+cu124 |
-| Environment | Google Colab | Apple Silicon GPU (MPS) | NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB, CUDA build 12.4 |
+| Environment | Google Colab GPU, then Apple Silicon Mac (MPS) | Apple Silicon GPU (MPS) | NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB, CUDA build 12.4 |
 | Batch sizes | 32, 64, 128, 256, 512 | 32, 64, 128, 256, 512 | 32, 64, 128, 256, 512 |
 | SGD settings | Learning rates: 0.001, 0.01, 0.1 | Learning rate: 0.01; momentum: 0.9 | Learning rate: 0.01; momentum: 0.9 |
 | AdamW settings | Learning rates: 0.0001, 0.001, 0.01 | Learning rate: 0.001; weight decay: 0.01 | Learning rate: 0.001; weight decay: 0.01 |
