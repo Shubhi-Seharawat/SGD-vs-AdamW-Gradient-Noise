@@ -1,0 +1,4 @@
+hypothesis,verdict,evidence
+H1,Supported,Initial weights: k = -1.004 (95% CI -1.015 to -0.992); SGD-trained: k = -0.972 (95% CI -1.012 to -0.936); AdamW-trained: k = -0.997 (95% CI -1.037 to -0.960)
+H2,Supported,"Accuracy lost from best batch size to B=512: SGD 11.42 pp, AdamW 9.78 pp (difference 1.64 pp); mean learning-rate sensitivity: SGD 16.48 pp, AdamW 6.28 pp (difference 10.20 pp)"
+H3,Supported,AdamW / SGD optimizer-state memory = 2.00x at every batch size
