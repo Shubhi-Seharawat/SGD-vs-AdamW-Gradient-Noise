@@ -56,10 +56,12 @@ McCandlish et al.\ \cite{mccandlish2018empirical} defined the \emph{gradient noi
 Adam \cite{kingma2015adam} rescales each coordinate by a running estimate of its squared gradient; AdamW \cite{loshchilov2019adamw} decouples weight decay from that rescaling and narrows Adam's generalization gap to SGD on image classification. Wilson et al.\ \cite{wilson2017marginal} found that adaptive methods can generalize worse than SGD. Zhang et al.\ \cite{zhang2019algorithmic} showed with a noisy quadratic model and large experiments that preconditioned optimizers such as Adam reach much larger critical batch sizes than SGD with momentum. On memory, Adam-type optimizers store two values per parameter against one for momentum SGD, which motivates memory-saving schemes such as ZeRO \cite{rajbhandari2020zero}.
 
 \subsection{Dataset, metrics and baseline performance}
-CIFAR-10 \cite{krizhevsky2009cifar} (60,000 $32\times32$ colour images in 10 classes) is the standard small benchmark in this literature \cite{mccandlish2018empirical,keskar2017large,hoffer2017train}. Its usual metric is top-1 classification accuracy. Batch-size studies add the number of steps to a target \cite{shallue2019measuring} and the gradient noise scale \cite{mccandlish2018empirical}; memory is reported in bytes. As baselines, He et al.\ \cite{he2016resnet} report 6.43\% test error (93.57\% accuracy) for ResNet-110 on CIFAR-10, and a widely used PyTorch implementation reaches 93.02\% for ResNet-18 \cite{kuangliu2017cifar}, both with long schedules (well over 100 epochs) and learning-rate decay.
+CIFAR-10 \cite{krizhevsky2009cifar} (60,000 $32\times32$ colour images in 10 classes) is the standard small benchmark in this literature \cite{mccandlish2018empirical,keskar2017large,hoffer2017train}. Its usual metric is top-1 classification accuracy. Batch-size studies add the number of steps to a target \cite{shallue2019measuring} and the gradient noise scale \cite{mccandlish2018empirical}; memory is reported in bytes. As baselines, He et al.\ \cite{he2016resnet} report 6.43\% test error (93.57\% accuracy, best of five runs) for ResNet-110 on CIFAR-10, and a widely used PyTorch implementation reaches 93.02\% for ResNet-18 \cite{kuangliu2017cifar}, both with long schedules (well over 100 epochs) and learning-rate decay.
 
 \subsection{Gap addressed by this work}
 Prior work treats gradient noise either as a single summary statistic tracked during training \cite{mccandlish2018empirical} or as an explanation inferred from accuracy curves \cite{keskar2017large,hoffer2017train}. It does not measure, at fixed weights, whether the variance of a real network's mini-batch gradient actually follows $1/B$, nor compare that noise at the solutions reached by SGD and by AdamW, nor put the memory price of AdamW beside its benefits. We do all three in one controlled setting.
+
+Our approach addresses these gaps in three ways. First, we compare each mini-batch gradient with the exact full-data gradient at fixed weights, so the measured variance is an unbiased estimate of the sampling noise rather than a statistic tracked during training. Second, we make this measurement at three sets of weights (untrained, SGD-trained and AdamW-trained) using identical mini-batches, so the two optimizers are compared at the solutions they reach. Third, we measure optimizer-state and peak memory in bytes next to accuracy and gradient noise, so the cost of AdamW is reported beside its benefits.
 
 \section{Background and Hypotheses}
 Let $\ell_i(\theta)$ be the loss on training image $i$ and $N$ the number of training images. The full-batch gradient and a mini-batch gradient over a random set $S$ of $|S|=B$ images are
@@ -72,11 +74,11 @@ If $\Sigma$ is the covariance of the per-example gradients, sampling without rep
 \mathbb{E}\,\lVert g_B-G\rVert^2=\operatorname{tr}\operatorname{Cov}(g_B)=\frac{\operatorname{tr}\Sigma}{B}\cdot\frac{N-B}{N-1},
 \label{eq:theory}
 \end{equation}
-so the variance falls as $1/B$ and its square root, the gradient standard deviation, as $1/\sqrt{B}$. For $N=45{,}000$ the finite-sample factor is at least 0.989.
+so the variance falls as $1/B$ and its square root, the gradient standard deviation, as $1/\sqrt{B}$. For $N=45{,}000$ the finite-sample factor is at least 0.988.
 
 SGD with momentum $\mu$ updates $v_{t+1}=\mu v_t+g_t$, $\theta_{t+1}=\theta_t-\eta v_{t+1}$, storing one buffer per parameter. AdamW keeps running means of $g_t$ and $g_t^2$, divides the bias-corrected first by the square root of the second, and applies weight decay $\lambda$ separately: $\theta_{t+1}=\theta_t-\eta(\hat m_t/(\sqrt{\hat v_t}+\epsilon)+\lambda\theta_t)$. It stores two buffers per parameter.
 
-We tested three hypotheses, fixed in Step 3 before any measurement:
+We tested three hypotheses, fixed before any measurement:
 \begin{itemize}
 \item \textbf{H1}: at fixed weights, gradient variance falls approximately as $1/B$ (standard deviation as $1/\sqrt{B}$).
 \item \textbf{H2}: SGD with momentum and AdamW respond differently to changes in batch size.
@@ -104,13 +106,13 @@ PyTorch & -- & 2.15.0 & 2.6.0 (CUDA 12.4) \\
 Batch sizes & 32--512 & 32--512 & 32--512 \\
 SGD lr & 0.001, 0.01, 0.1 & 0.01 & 0.01 \\
 AdamW lr & 0.0001, 0.001, 0.01 & 0.001 & 0.001 \\
-Work & 30 runs $\times$ 10 epochs & 3 weight sets $\times$ 5 sizes $\times$ 100 batches & 10 updates after warm-up \\
+Work & 30 runs $\times$ 10 epochs & 3 weight sets $\times$ 5 sizes $\times$ 100 batches & 10 configs $\times$ (1 warm-up + 1 measured update) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Gradient-noise estimator (our approach)}
-The Step 4 checkpoints were not preserved, so we retrained two reference models with the same code settings: SGD (lr 0.01) and AdamW (lr 0.001), both at $B=128$ for 10 epochs. A third set of weights is the untrained model, whose BatchNorm statistics we estimated from 20,000 images without changing any weight.
+The checkpoints from the training sweep were not preserved, so we retrained two reference models with the same code settings: SGD (lr 0.01) and AdamW (lr 0.001), both at $B=128$ for 10 epochs. A third set of weights is the untrained model, whose BatchNorm statistics we estimated from 20,000 images without changing any weight.
 
 For each set of fixed weights we (i) computed the exact full gradient $G$ over all 45,000 un-augmented training images; (ii) for each $B$, drew $K=100$ mini-batches uniformly at random and computed each $g_B^{(k)}$; and (iii) estimated
 \begin{equation}
@@ -213,12 +215,12 @@ AdamW kept exactly twice the optimizer state of SGD at every batch size: 85.25 v
 \centering
 \includegraphics[height=5.4cm]{figures/ev_training_log.png}\hspace{0.6cm}
 \includegraphics[height=5.4cm]{figures/ev_noise_log.png}
-\caption{Notebook output from Step 5. Left: training log of the two reference checkpoints and comparison with the sweep. Right: measured variance per batch size and fitted exponents.}
+\caption{Notebook output from the gradient-noise run. Left: training log of the two reference checkpoints and comparison with the sweep. Right: measured variance per batch size and fitted exponents.}
 \label{fig:evidence}
 \end{figure*}
 
 \subsection{Comparison with baselines}
-To compare on the baselines' own metric, we evaluated the two reference models on the 10,000 CIFAR-10 test images, which were never used for any choice. They reached 82.49\% (SGD) and 83.63\% (AdamW) test accuracy, within 0.3\,pp of their validation accuracy (82.80\% and 83.84\%), so our validation figures are a reliable proxy for test accuracy. Table~\ref{tab:baseline} sets these against published results. Our models are 9.4--11.1\,pp below the baselines on test accuracy. The gap is expected: the baselines train for well over 100 epochs with learning-rate decay, while we trained for 10 epochs at a constant learning rate, because the goal was to compare 30 configurations under one budget, not to set a record.
+To compare on the baselines' own metric, we evaluated the two reference models on the 10,000 CIFAR-10 test images, which were never used for any choice. They reached 82.49\% (SGD) and 83.63\% (AdamW) test accuracy, within about 0.3\,pp of their validation accuracy (82.80\% and 83.84\%), so our validation figures are a reliable proxy for test accuracy. Table~\ref{tab:baseline} sets these against published results. Our models are 9.4--11.1\,pp below the baselines on test accuracy. The gap is expected: the baselines train for well over 100 epochs with learning-rate decay, while we trained for 10 epochs at a constant learning rate, because the goal was to compare 30 configurations under one budget, not to set a record.
 
 \begin{table}[t]
 \caption{Comparison with published CIFAR-10 baselines}
